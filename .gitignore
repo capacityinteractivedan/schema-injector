@@ -1,0 +1,9 @@
+.DS_Store
+.claude/
+*.zip
+BalletMet/
+Boston_Ballet/
+Phoenix_Theatre/
+tests_and_examples/
+EXAMPLE.csv
+Full Page Snippet.txt
