@@ -3,7 +3,7 @@
  * Plugin Name: Event Schema Injector
  * Plugin URI:  https://github.com/capacityinteractivedan/schema-injector
  * Description: Injects Schema.org Event structured data from a CSV. Fixes SchemaApp limitations: full TheaterEvent type, inline offers with pricing, timezone-aware dates, and AggregateOffer support.
- * Version: 3.0.1
+ * Version: 3.0.2
  * Author:      Daniel Titmuss
  * License:     GPL v2 or later
  * Text Domain: event-schema-injector
@@ -520,8 +520,13 @@ class EventSchemaInjector {
         // wp_json_encode is WordPress's safe wrapper around json_encode.
         // JSON_UNESCAPED_SLASHES keeps URLs readable (no \/ escaping).
         // JSON_PRETTY_PRINT makes the output human-readable for debugging.
+        // JSON_HEX_TAG and JSON_HEX_AMP encode < > & as < > &.
+        // This is a SECURITY requirement, not cosmetic: without it, a CSV value
+        // containing "</script>" would close this tag early and let whatever
+        // follows run as JavaScript on the public page. Search engines decode
+        // these escapes back to the original characters, so the schema is unchanged.
         echo "\n" . '<script type="application/ld+json">' . "\n";
-        echo wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
+        echo wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP );
         echo "\n" . '</script>' . "\n";
     }
 
